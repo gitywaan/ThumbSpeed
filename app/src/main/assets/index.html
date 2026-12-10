@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThumbSpeed</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#f4f7fb;font:16px system-ui;padding:18px}
+main{max-width:650px;margin:auto}
+h1{color:#73e0c1}
+.panel{background:#1d2a3d;border-radius:16px;padding:16px;margin:14px 0}
+button{border:0;border-radius:12px;padding:12px 18px;background:#73e0c1;color:#102033;font-weight:bold;font-size:16px}
+#track{height:145px;overflow:hidden;background:#0b1320;border-radius:12px;padding:14px;line-height:1.8;font-size:20px}
+textarea{width:100%;min-height:100px;border-radius:10px;padding:12px;font:18px system-ui}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:#0e1725;padding:10px;border-radius:10px;flex:1;min-width:90px}
+small{color:#b8c5d6}
+</style>
+</head>
+<body>
+<main>
+<h1>⌨️ ThumbSpeed</h1>
+<p>Train your thumbs. Beat your best score!</p>
+
+<div class="panel">
+<b id="level">Level 1 · Beginner</b>
+<p><small>Your teleprompter gets faster as you progress.</small></p>
+<div id="track">
+<div id="target">the quick brown fox jumps over the lazy dog. practice a little every day and your typing will become faster and more accurate.</div>
+</div>
+<br>
+<button id="start">Start practice</button>
+<button id="reset">Reset</button>
+</div>
+
+<div class="panel">
+<b>Type the passage here</b>
+<textarea id="typed" placeholder="Start typing here..." disabled></textarea>
+<div class="stats">
+<div class="stat">WPM<br><b id="wpm">0</b></div>
+<div class="stat">Accuracy<br><b id="accuracy">100%</b></div>
+<div class="stat">Errors<br><b id="errors">0</b></div>
+<div class="stat">XP<br><b id="xp">0</b></div>
+</div>
+<p id="message">Ready to begin?</p>
+</div>
+
+<div class="panel">
+<b>👍 Thumb placement guide</b>
+<p>Left thumb: Q W E R T, A S D F G, Z X C V B.</p>
+<p>Right thumb: Y U I O P, H J K L, N M and punctuation.</p>
+<p>Use whichever thumb feels comfortable for centre keys.</p>
+</div>
+</main>
+
+<script>
+const passage="the quick brown fox jumps over the lazy dog. practice a little every day and your typing will become faster and more accurate.";
+let level=1;
+let startAt=0;
+let timer=null;
+let xp=Number(localStorage.getItem("tsxp")||0);
+const el=id=>document.getElementById(id);
+
+function render(){
+ el("level").textContent="Level "+level+" · "+(level<3?"Beginner":level<6?"Intermediate":"Expert");
+ el("xp").textContent=xp;
+}
+
+function update(){
+ const s=el("typed").value;
+ let correct=0,errors=0;
+ for(let i=0;i<s.length;i++){
+  if(s[i]===passage[i%passage.length])correct++;
+  else errors++;
+ }
+ const elapsed=Math.max(1,(Date.now()-startAt)/60000);
+ const wpm=Math.round((correct/5)/elapsed);
+ const accuracy=s.length?Math.round(correct/s.length*100):100;
+ el("wpm").textContent=wpm;
+ el("accuracy").textContent=accuracy+"%";
+ el("errors").textContent=errors;
+
+ if(s.length>=passage.length){
+  clearInterval(timer);
+  el("typed").disabled=true;
+  xp+=Math.max(10,Math.round(correct/2));
+  level=Math.min(10,1+Math.floor(xp/100));
+  localStorage.setItem("tsxp",xp);
+  el("message").textContent="🎉 Practice complete! Great work!";
+  render();
+ }
+}
+
+el("start").onclick=()=>{
+ clearInterval(timer);
+ el("typed").value="";
+ el("typed").disabled=false;
+ el("message").textContent="Keep typing! You've got this!";
+ el("typed").focus();
+ startAt=Date.now();
+ let offset=0;
+ const speed=1+level*.35;
+ timer=setInterval(()=>{
+  offset+=speed;
+  el("target").style.transform="translateY(-"+(offset%85)+"px)";
+  update();
+ },100);
+};
+
+el("typed").addEventListener("input",update);
+
+el("reset").onclick=()=>{
+ clearInterval(timer);
+ el("typed").value="";
+ el("typed").disabled=true;
+ el("target").style.transform="";
+ el("wpm").textContent="0";
+ el("accuracy").textContent="100%";
+ el("errors").textContent="0";
+ el("message").textContent="Ready to begin?";
+};
+
+render();
+</script>
+</body>
+  </html>
+  
