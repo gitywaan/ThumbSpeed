@@ -124,6 +124,16 @@ el("start").onclick=()=>{
 
 el("typed").addEventListener("input",update);
 
+el("typed").addEventListener("focus",
+()=>{
+    document.body.classList.add("keyboard-open");
+});
+
+el("typed").addEventListener("blur",
+()=>{
+    document.body.classList.remove("keyboard-open");
+});
+    
 el("reset").onclick=()=>{
  clearInterval(timer);
  el("typed").value="";
