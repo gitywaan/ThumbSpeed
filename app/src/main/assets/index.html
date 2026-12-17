@@ -106,21 +106,47 @@ function update(){
  }
 }
 
+
 el("start").onclick=()=>{
  clearInterval(timer);
+
  el("typed").value="";
- el("typed").disabled=false;
- el("message").textContent="Keep typing! You've got this!";
- el("typed").focus();
- startAt=Date.now();
- let offset=0;
- const speed=1+level*.35;
+ el("typed").disabled=true;
+ el("message").textContent="Get ready!";
+
+ el("target").style.transform="";
+ el("typed").blur();
+
+ let countdown=5;
+ el("message").textContent="Get ready! Starting in "+countdown;
+
  timer=setInterval(()=>{
-  offset+=speed;
-  el("target").style.transform="translateY(-"+(offset%85)+"px)";
-  update();
- },100);
+  countdown--;
+
+  if(countdown>0){
+   el("message").textContent="Get ready! Starting in "+countdown;
+  }else{
+   clearInterval(timer);
+
+   el("message").textContent="🚀 GO! Start typing!";
+   el("typed").disabled=false;
+   el("typed").focus();
+
+   startAt=Date.now();
+
+   let offset=0;
+   const speed=1+level*.35;
+
+   timer=setInterval(()=>{
+    offset+=speed;
+    el("target").style.transform=
+      "translateY(-"+(offset%85)+"px)";
+    update();
+   },100);
+  }
+ },1000);
 };
+
 
 el("typed").addEventListener("input",update);
 
